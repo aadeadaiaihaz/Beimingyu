@@ -1,0 +1,533 @@
+<Window x:Class="Beimingyu.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:local="clr-namespace:Beimingyu"
+ Title="{DynamicResource 北溟鱼}" Width="1180" Height="800" MinWidth="1080" MinHeight="590"
+ FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="14" Foreground="{DynamicResource MainText}" Background="{DynamicResource CanvasBrush}"
+ WindowStartupLocation="CenterScreen" UseLayoutRounding="True" TextOptions.TextFormattingMode="Display">
+ <Window.Resources>
+  <SolidColorBrush x:Key="CanvasBrush" Color="#F5F8FA"/>
+  <SolidColorBrush x:Key="SurfaceBrush" Color="#FFFFFF"/>
+  <SolidColorBrush x:Key="ControlBrush" Color="#EDF3F6"/>
+  <SolidColorBrush x:Key="EdgeBrush" Color="#DBE4EA"/>
+  <SolidColorBrush x:Key="MainText" Color="#162D41"/>
+  <SolidColorBrush x:Key="MutedText" Color="#536C7D"/>
+  <Style x:Key="SettingRow" TargetType="Border">
+   <Setter Property="Padding" Value="0,11"/>
+   <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/>
+   <Setter Property="BorderThickness" Value="0,1,0,0"/>
+  </Style>
+  <Style x:Key="SettingName" TargetType="TextBlock">
+   <Setter Property="TextWrapping" Value="Wrap"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style x:Key="ThemeOption" TargetType="RadioButton">
+   <Setter Property="Padding" Value="14,7"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Foreground" Value="{DynamicResource MutedText}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="RadioButton">
+      <Border x:Name="Pill" Background="Transparent" CornerRadius="8" Padding="{TemplateBinding Padding}">
+       <ContentPresenter VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True">
+        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource ControlBrush}"/>
+       </Trigger>
+       <Trigger Property="IsChecked" Value="True">
+        <Setter TargetName="Pill" Property="Background" Value="{DynamicResource AccentBrush}"/>
+        <Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="ComboBoxItem">
+   <Setter Property="Padding" Value="10,6"/>
+   <Setter Property="Foreground" Value="{DynamicResource MainText}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ComboBoxItem">
+      <Border x:Name="Item" Background="Transparent" CornerRadius="5" Padding="{TemplateBinding Padding}">
+       <ContentPresenter/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsHighlighted" Value="True">
+        <Setter TargetName="Item" Property="Background" Value="{DynamicResource ControlBrush}"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="ComboBox">
+   <Setter Property="Foreground" Value="{DynamicResource MainText}"/>
+   <Setter Property="Padding" Value="10,7"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="ComboBox">
+      <Grid>
+       <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="31"/></Grid.ColumnDefinitions>
+       <Border Grid.ColumnSpan="2" Background="{DynamicResource ControlBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" CornerRadius="8"/>
+       <ToggleButton x:Name="Opener" Grid.ColumnSpan="2" Focusable="False" ClickMode="Press"
+        IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+        <ToggleButton.Template>
+         <ControlTemplate TargetType="ToggleButton">
+          <Border Background="Transparent" CornerRadius="8" Padding="0,0,10,0">
+           <Path HorizontalAlignment="Right" VerticalAlignment="Center" Data="M0 0 L4 4 L8 0" Stroke="{DynamicResource MutedText}" StrokeThickness="1.4"/>
+          </Border>
+         </ControlTemplate>
+        </ToggleButton.Template>
+       </ToggleButton>
+       <ContentPresenter x:Name="SelectedItem" Margin="{TemplateBinding Padding}" VerticalAlignment="Center" IsHitTestVisible="False"
+        Content="{TemplateBinding SelectionBoxItem}" ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"/>
+       <TextBox x:Name="PART_EditableTextBox" Style="{x:Null}" Visibility="Collapsed" Margin="8,2,0,2"
+        Padding="2,4" Background="Transparent" BorderThickness="0" Foreground="{TemplateBinding Foreground}" CaretBrush="{TemplateBinding Foreground}" VerticalContentAlignment="Center" />
+       <Popup x:Name="PART_Popup" Grid.ColumnSpan="2" Placement="Bottom" IsOpen="{TemplateBinding IsDropDownOpen}" AllowsTransparency="True">
+        <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" CornerRadius="8"
+         MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}" Padding="4" MaxHeight="{TemplateBinding MaxDropDownHeight}">
+         <ScrollViewer VerticalScrollBarVisibility="Auto"><ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/></ScrollViewer>
+        </Border>
+       </Popup>
+      </Grid>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsEditable" Value="True">
+        <Setter TargetName="SelectedItem" Property="Visibility" Value="Collapsed"/>
+        <Setter TargetName="PART_EditableTextBox" Property="Visibility" Value="Visible"/>
+        <Setter TargetName="Opener" Property="Grid.Column" Value="1"/>
+        <Setter TargetName="Opener" Property="Grid.ColumnSpan" Value="1"/>
+       </Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style TargetType="CheckBox">
+   <Setter Property="Foreground" Value="{DynamicResource MainText}"/>
+  </Style>
+  <SolidColorBrush x:Key="AccentBrush" Color="#007C8F"/>
+  <SolidColorBrush x:Key="AccentText" Color="White"/>
+  <Style TargetType="Button">
+   <Setter Property="Background" Value="{DynamicResource ControlBrush}"/>
+   <Setter Property="Foreground" Value="{DynamicResource MainText}"/>
+   <Setter Property="BorderBrush" Value="Transparent"/>
+   <Setter Property="Padding" Value="15,9"/>
+   <Setter Property="Cursor" Value="Hand"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="Button">
+      <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+        BorderThickness="1" CornerRadius="10" Padding="{TemplateBinding Padding}" x:Name="Tile">
+       <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+       <Trigger Property="IsPressed" Value="True"><Setter TargetName="Tile" Property="Opacity" Value="0.7"/></Trigger>
+       <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Tile" Property="Opacity" Value="0.62"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+  </Style>
+  <Style x:Key="Primary" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="Background" Value="{DynamicResource AccentBrush}"/><Setter Property="Foreground" Value="{DynamicResource AccentText}"/>
+  </Style>
+  <Style x:Key="Nav" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+   <Setter Property="HorizontalContentAlignment" Value="Left"/>
+   <Setter Property="Margin" Value="0,3"/><Setter Property="Padding" Value="15,12"/>
+  </Style>
+  <Style x:Key="Card" TargetType="Border">
+   <Setter Property="Background" Value="{DynamicResource SurfaceBrush}"/><Setter Property="CornerRadius" Value="16"/>
+   <Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/><Setter Property="BorderThickness" Value="1"/>
+   <Setter Property="Margin" Value="0,16,0,0"/><Setter Property="Padding" Value="22,19"/>
+  </Style>
+  <Style x:Key="Heading" TargetType="TextBlock">
+   <Setter Property="FontSize" Value="17"/><Setter Property="TextWrapping" Value="Wrap"/>
+   <Setter Property="FontWeight" Value="SemiBold"/>
+   <Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style x:Key="Note" TargetType="TextBlock">
+   <Setter Property="Foreground" Value="{DynamicResource MutedText}"/><Setter Property="FontSize" Value="13"/>
+   <Setter Property="TextWrapping" Value="Wrap"/><Setter Property="VerticalAlignment" Value="Center"/>
+  </Style>
+  <Style TargetType="TextBox">
+   <Setter Property="Padding" Value="10,7"/><Setter Property="BorderBrush" Value="{DynamicResource EdgeBrush}"/>
+   <Setter Property="Foreground" Value="{DynamicResource MainText}"/><Setter Property="FontSize" Value="14"/>
+   <Setter Property="Background" Value="{DynamicResource ControlBrush}"/>
+   <Setter Property="CaretBrush" Value="{DynamicResource MainText}"/>
+   <Setter Property="Template">
+    <Setter.Value>
+     <ControlTemplate TargetType="TextBox">
+      <Border x:Name="InputBorder" CornerRadius="8" Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}">
+       <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
+      </Border>
+      <ControlTemplate.Triggers>
+       <Trigger Property="IsKeyboardFocusWithin" Value="True"><Setter TargetName="InputBorder" Property="BorderBrush" Value="{DynamicResource AccentBrush}"/></Trigger>
+      </ControlTemplate.Triggers>
+     </ControlTemplate>
+    </Setter.Value>
+   </Setter>
+   <Setter Property="Margin" Value="0,7,16,0"/>
+  </Style>
+ </Window.Resources>
+ <Grid ClipToBounds="True">
+  <Grid.ColumnDefinitions><ColumnDefinition Width="210"/><ColumnDefinition/></Grid.ColumnDefinitions>
+  <Image x:Name="WallpaperLayer" Grid.Column="1" IsHitTestVisible="False"/>
+  <Border Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="0,0,1,0" Padding="14,26,14,20">
+   <DockPanel>
+    <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="10,0,0,39">
+     <Border Width="36" Height="36" Background="{DynamicResource AccentBrush}" CornerRadius="12">
+      <Path Fill="{DynamicResource AccentText}" Data="M4 10 Q14 9 18 17 Q22 9 32 10 Q31 20 22 21 Q20 22 18 29 Q16 22 14 21 Q5 20 4 10Z"/>
+     </Border>
+     <TextBlock Text="{DynamicResource 北溟鱼}" FontWeight="Bold" FontSize="20" VerticalAlignment="Center" Margin="10,0,0,0"/>
+    </StackPanel>
+    <StackPanel DockPanel.Dock="Bottom" Margin="12,0,0,0">
+     <TextBlock Text="{DynamicResource 希君生羽翼}" Foreground="{DynamicResource MutedText}" Margin="0,0,0,4"/>
+     <TextBlock Text="{DynamicResource 一化北溟鱼}" Foreground="{DynamicResource MutedText}"/>
+     <Button Name="AboutNav" Content="{DynamicResource 关于}" Style="{StaticResource Nav}" Click="AboutClick" Margin="-12,15,0,0"/>
+    </StackPanel>
+    <StackPanel>
+     <Button Name="HomeNav" Style="{StaticResource Nav}" Click="HomeClick"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE7F6;" FontSize="17" VerticalAlignment="Center"/><TextBlock Text="{DynamicResource 设备概览}" Margin="13,0,0,0"/></StackPanel></Button>
+     <Button Name="EqNav" Style="{StaticResource Nav}" Click="EqClick"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE9E9;" FontSize="17" VerticalAlignment="Center"/><TextBlock Text="{DynamicResource 均衡器}" Margin="13,0,0,0"/></StackPanel></Button>
+     <Button Name="LinkNav" Style="{StaticResource Nav}" Click="LinkClick"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE701;" FontSize="17" VerticalAlignment="Center"/><TextBlock Text="{DynamicResource 连接管理}" Margin="13,0,0,0"/></StackPanel></Button>
+     <Button Name="PersonalNav" Style="{StaticResource Nav}" Click="PersonalClick"><StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE771;" FontSize="17" VerticalAlignment="Center"/><TextBlock Text="{DynamicResource 设置与个性化}" Margin="13,0,0,0" TextWrapping="Wrap" MaxWidth="135"/></StackPanel></Button>
+    </StackPanel>
+   </DockPanel>
+  </Border>
+  <DockPanel Grid.Column="1" Margin="30,24,30,15">
+   <DockPanel DockPanel.Dock="Top" Margin="0,0,0,17">
+    <Button Name="Sync" DockPanel.Dock="Right" Click="Reload" Padding="13,7" Background="{DynamicResource SurfaceBrush}" BorderBrush="{DynamicResource EdgeBrush}">
+     <StackPanel Orientation="Horizontal"><TextBlock FontFamily="Segoe MDL2 Assets" Text="&#xE72C;" VerticalAlignment="Center"/><TextBlock Text="{DynamicResource 重新读取}" Margin="8,0,0,0"/></StackPanel>
+    </Button>
+    <TextBlock Name="TitleText" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center"/>
+   </DockPanel>
+   <DockPanel Name="DeviceFooter" DockPanel.Dock="Bottom" Margin="0,12,0,0">
+    <Ellipse Name="Indicator" Width="7" Height="7" Fill="#89A1AD" Margin="1,0,9,0"/>
+    <TextBlock Name="Notice" Style="{StaticResource Note}"/>
+   </DockPanel>
+   <ScrollViewer Name="Scroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+    <StackPanel Margin="0,0,6,1">
+     <StackPanel Name="PersonalPage" Visibility="Collapsed" MaxWidth="920">
+      <DockPanel Margin="0,0,0,24">
+       <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+        <Button Content="{DynamicResource 恢复默认}" Click="ResetPersonal" Margin="0,0,8,0"/>
+        <Button Content="{DynamicResource 保存并应用}" Style="{StaticResource Primary}" Click="SavePersonal"/>
+       </StackPanel>
+       <TextBlock Text="{DynamicResource 设置应用外观与启动画面}" Style="{StaticResource Note}"/>
+      </DockPanel>
+      <TextBlock Name="PersonalStatus" Style="{StaticResource Note}" TextWrapping="Wrap"/>
+      <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="16" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="20,16,20,3">
+       <StackPanel>
+        <TextBlock Text="{DynamicResource 外观}" Style="{StaticResource Heading}" Margin="0,0,0,12"/>
+        <Border Style="{StaticResource SettingRow}">
+         <DockPanel>
+          <ComboBox DockPanel.Dock="Right" Name="LanguageChoice" Width="210" AutomationProperties.Name="Language">
+           <ComboBoxItem Content="简体中文"/><ComboBoxItem Content="English"/><ComboBoxItem Content="日本語"/><ComboBoxItem Content="한국어"/>
+          </ComboBox>
+          <StackPanel Margin="0,0,16,0">
+           <TextBlock Text="{DynamicResource 语言}" Style="{StaticResource SettingName}"/>
+           <TextBlock Text="{DynamicResource 保存后自动重启并应用语言}" Style="{StaticResource Note}" Margin="0,3,0,0"/>
+          </StackPanel>
+         </DockPanel>
+        </Border>
+
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <Border DockPanel.Dock="Right" CornerRadius="10" Padding="3" BorderThickness="1" BorderBrush="{DynamicResource EdgeBrush}" VerticalAlignment="Center">
+          <StackPanel Orientation="Horizontal">
+           <RadioButton x:Name="LightChoice" Content="{DynamicResource 浅色}" GroupName="AppTheme" Style="{StaticResource ThemeOption}" Checked="ThemeChanged"/>
+           <RadioButton x:Name="DarkChoice" Content="{DynamicResource 深色}" GroupName="AppTheme" Style="{StaticResource ThemeOption}" Checked="ThemeChanged"/>
+          </StackPanel>
+         </Border>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 界面模式}" Style="{StaticResource SettingName}"/>
+          <TextBlock Text="{DynamicResource 切换整个应用的明暗外观}" Style="{StaticResource Note}" Margin="0,3,0,0"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <ComboBox DockPanel.Dock="Right" Name="AccentChoice" IsEditable="True" Width="135" AutomationProperties.Name="{DynamicResource 主题色}"/>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 主题色}" Style="{StaticResource SettingName}"/>
+          <TextBlock Text="{DynamicResource 用于导航、按钮和均衡器曲线}" Style="{StaticResource Note}" Margin="0,3,0,0"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <ComboBox DockPanel.Dock="Right" Name="FontChoice" IsEditable="True" Width="230" AutomationProperties.Name="{DynamicResource 界面字体}"/>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 界面字体}" Style="{StaticResource SettingName}"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <DockPanel DockPanel.Dock="Right" Width="350">
+          <Button DockPanel.Dock="Right" Content="{DynamicResource 清除}" Tag="wallpaper" Click="ClearMedia" Margin="6,0,0,0"/>
+          <Button DockPanel.Dock="Right" Content="{DynamicResource 选择图片}" Tag="wallpaper" Click="ChooseMedia"/>
+          <TextBox Name="WallpaperInput" AutomationProperties.Name="{DynamicResource 选择图片路径}" Margin="0,0,7,0" VerticalContentAlignment="Center"/>
+         </DockPanel>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 背景图片}" Style="{StaticResource SettingName}"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <DockPanel DockPanel.Dock="Right" Width="225">
+          <TextBlock DockPanel.Dock="Right" Width="42" TextAlignment="Right" Text="{Binding ElementName=WallpaperOpacity, Path=Value, StringFormat={}{0:0}%}" Style="{StaticResource Note}"/>
+          <Slider Name="WallpaperOpacity" Minimum="0" Maximum="100" TickFrequency="1" IsSnapToTickEnabled="True" VerticalAlignment="Center" AutomationProperties.Name="{DynamicResource 图片不透明度}"/>
+         </DockPanel>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 图片不透明度}" Style="{StaticResource SettingName}"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <CheckBox DockPanel.Dock="Right" Name="FitWallpaper" Content="{DynamicResource 显示完整图片}" VerticalAlignment="Center"/>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 背景填充方式}" Style="{StaticResource SettingName}"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+       </StackPanel>
+      </Border>
+      <Border Background="{DynamicResource SurfaceBrush}" CornerRadius="16" BorderBrush="{DynamicResource EdgeBrush}" BorderThickness="1" Padding="20,16,20,3" Margin="0,18,0,0">
+       <StackPanel>
+        <DockPanel Margin="0,0,0,12">
+         <Button DockPanel.Dock="Right" Content="{DynamicResource 预览启动画面}" Click="PreviewStartup" Padding="12,6"/>
+         <TextBlock Text="{DynamicResource 启动画面}" Style="{StaticResource Heading}"/>
+        </DockPanel>
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <ComboBox DockPanel.Dock="Right" Name="StartupChoice" Width="180" SelectionChanged="StartupChanged" AutomationProperties.Name="{DynamicResource 启动方式}">
+          <ComboBoxItem Content="{DynamicResource 直接进入主界面}"/><ComboBoxItem Content="{DynamicResource 显示图片}"/><ComboBoxItem Content="{DynamicResource 播放视频}"/>
+         </ComboBox>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 启动方式}" Style="{StaticResource SettingName}"/>
+          <TextBlock Text="{DynamicResource 按任意键或点击画面可跳过}" Style="{StaticResource Note}" Margin="0,3,0,0"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+        <StackPanel Name="PictureOptions">
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <DockPanel DockPanel.Dock="Right" Width="350">
+          
+          <Button DockPanel.Dock="Right" Content="{DynamicResource 选择图片}" Tag="image" Click="ChooseMedia"/>
+          <TextBox Name="StartupPicture" AutomationProperties.Name="{DynamicResource 选择图片路径}" Margin="0,0,7,0" VerticalContentAlignment="Center"/>
+         </DockPanel>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 启动图片}" Style="{StaticResource SettingName}"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <TextBox DockPanel.Dock="Right" Name="StartupSeconds" Width="72" Margin="0" AutomationProperties.Name="{DynamicResource 显示时长（秒）}"/>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 显示时长（秒）}" Style="{StaticResource SettingName}"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+        </StackPanel>
+        <StackPanel Name="VideoOptions">
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <DockPanel DockPanel.Dock="Right" Width="350">
+          
+          <Button DockPanel.Dock="Right" Content="{DynamicResource 选择视频}" Tag="video" Click="ChooseMedia"/>
+          <TextBox Name="StartupVideo" AutomationProperties.Name="{DynamicResource 选择视频路径}" Margin="0,0,7,0" VerticalContentAlignment="Center"/>
+         </DockPanel>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 启动视频}" Style="{StaticResource SettingName}"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+       <Border Style="{StaticResource SettingRow}">
+        <DockPanel>
+         <CheckBox DockPanel.Dock="Right" Name="MuteStartup" Content="{DynamicResource 静音播放}" VerticalAlignment="Center"/>
+         <StackPanel VerticalAlignment="Center" Margin="0,0,16,0">
+          <TextBlock Text="{DynamicResource 视频声音}" Style="{StaticResource SettingName}"/>
+         </StackPanel>
+        </DockPanel>
+       </Border>
+        </StackPanel>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+     <StackPanel Name="AboutPage" Visibility="Collapsed">
+      <Border Style="{StaticResource Card}" Margin="0">
+       <StackPanel>
+        <TextBlock Text="{DynamicResource 北溟鱼}" FontSize="28" FontWeight="SemiBold"/>
+        <TextBlock Name="AboutVersion" Style="{StaticResource Note}" Margin="0,4,0,0"/>
+        <TextBlock Text="{DynamicResource MOONDROP EDGE 2 · Windows 耳机控制面板}" Margin="0,18,0,0"/>
+        <TextBlock Text="{DynamicResource 作者  绘河-Huihe}" Margin="0,9,0,0"/>
+        <TextBlock Text="{DynamicResource 代码和非中文的翻译由AI生成。}" Foreground="{DynamicResource MutedText}" FontSize="11" Margin="0,22,0,0"/>
+       </StackPanel>
+      </Border>
+      <Expander Name="UsageNotice" AutomationProperties.Name="{DynamicResource 使用与获取声明}"
+       Margin="0,16,0,0" Background="#FFF5F4" Foreground="#482B2B" BorderBrush="#F0D7D4" BorderThickness="1">
+       <Expander.Resources>
+        <SolidColorBrush x:Key="MutedText" Color="#644545"/>
+        <SolidColorBrush x:Key="EdgeBrush" Color="#EFDAD7"/>
+       </Expander.Resources>
+       <Expander.Template>
+        <ControlTemplate TargetType="Expander">
+         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+          BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="16">
+          <StackPanel>
+           <ToggleButton Name="NoticeHeader" AutomationProperties.Name="{DynamicResource 使用与获取声明}"
+            IsChecked="{Binding IsExpanded, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}"
+            Foreground="#482B2B" Cursor="Hand">
+            <ToggleButton.Template>
+             <ControlTemplate TargetType="ToggleButton">
+              <Border Name="HeaderSurface" Background="Transparent" CornerRadius="15" Padding="22,15">
+               <DockPanel>
+                <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" VerticalAlignment="Center">
+                 <TextBlock Name="HeaderAction" Text="{DynamicResource 展开}" Foreground="#735050" FontSize="13"/>
+                 <Path Name="Chevron" Data="M0,0 L4,4 L8,0" Stroke="#735050" StrokeThickness="1.5"
+                  VerticalAlignment="Center" Margin="8,0,0,0" RenderTransformOrigin="0.5,0.5"/>
+                </StackPanel>
+                <TextBlock Text="{DynamicResource 使用与获取声明}" Foreground="{TemplateBinding Foreground}" FontSize="17" FontWeight="SemiBold"/>
+               </DockPanel>
+              </Border>
+              <ControlTemplate.Triggers>
+               <Trigger Property="IsChecked" Value="True">
+                <Setter TargetName="HeaderAction" Property="Text" Value="{DynamicResource 折叠}"/>
+                <Setter TargetName="Chevron" Property="RenderTransform"><Setter.Value><RotateTransform Angle="180"/></Setter.Value></Setter>
+               </Trigger>
+               <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="HeaderSurface" Property="Background" Value="#FCECE9"/></Trigger>
+               <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="HeaderSurface" Property="BorderBrush" Value="#AA6864"/><Setter TargetName="HeaderSurface" Property="BorderThickness" Value="1"/></Trigger>
+              </ControlTemplate.Triggers>
+             </ControlTemplate>
+            </ToggleButton.Template>
+           </ToggleButton>
+           <ContentPresenter x:Name="NoticeBody" Margin="22,0,22,10" Visibility="Collapsed"/>
+          </StackPanel>
+         </Border>
+         <ControlTemplate.Triggers>
+          <Trigger Property="IsExpanded" Value="True"><Setter TargetName="NoticeBody" Property="Visibility" Value="Visible"/></Trigger>
+         </ControlTemplate.Triggers>
+        </ControlTemplate>
+       </Expander.Template>
+       <StackPanel>
+        <TextBlock Style="{StaticResource Note}" LineHeight="22" Margin="0,0,0,12"
+         Text="{DynamicResource 本声明所称「项目方」，指北溟鱼的开发、维护和发布者绘河-Huihe。微软、水月雨、设备销售方、第三方分发者和收费者各自独立。}"/>
+        <Border Style="{StaticResource SettingRow}">
+         <StackPanel>
+          <TextBlock Text="{DynamicResource 项目性质}" Style="{StaticResource SettingName}"/>
+          <TextBlock Style="{StaticResource Note}" LineHeight="22" Margin="0,6,0,0"
+           Text="{DynamicResource 北溟鱼是面向水月雨 EDGE 2 的独立第三方 Windows 应用。它不属于 Windows 系统设置，也不代表微软、水月雨或任何设备销售方。本项目以非商业目的开发，由项目方免费提供，无须付费购买或激活。}"/>
+         </StackPanel>
+        </Border>
+        <Border Style="{StaticResource SettingRow}">
+         <StackPanel>
+          <TextBlock Text="{DynamicResource 设备调试与售后}" Style="{StaticResource SettingName}"/>
+          <TextBlock Style="{StaticResource Note}" LineHeight="22" Margin="0,6,0,0"
+           Text="{DynamicResource 本程序提供的调试操作可能直接写入耳机设置。设备型号、固件版本和连接状态会影响调试结果，可能出现配置异常、功能失效或设备故障。操作前请核对设备型号和固件版本，记录现有设置。出现异常时，请停止继续写入，并联系设备厂商或销售方处理。}"/>
+          <TextBlock Style="{StaticResource Note}" LineHeight="22" Margin="0,8,0,0"
+           Text="{DynamicResource 保修是否受影响、故障能否获得售后服务，由设备厂商或销售方依照适用法律及其保修条款核定。在适用法律允许的范围内，项目方对因用户自行调试造成的设备故障、硬件损坏、设置丢失、维修费用或保修权益受影响等后果不承担赔偿责任。本声明不排除或限制依法不得排除或限制的责任，也不影响用户依法享有的售后和其他法定权利。}"/>
+         </StackPanel>
+        </Border>
+        <Border Style="{StaticResource SettingRow}">
+         <StackPanel>
+          <TextBlock Text="{DynamicResource 第三方收费与维权}" Style="{StaticResource SettingName}"/>
+          <TextBlock Style="{StaticResource Note}" LineHeight="22" Margin="0,6,0,0"
+           Text="{DynamicResource 如果有人以软件售价、激活费、付费解锁或代下载等名义收费，请警惕未经授权的转售、冒充项目方或诈骗。第三方收取的费用以及作出的退款、授权和服务承诺，与本项目无关。建议核对发布来源，来源不明的安装包请先停止使用。}"/>
+          <TextBlock Style="{StaticResource Note}" LineHeight="22" Margin="0,8,0,0"
+           Text="{DynamicResource 如已向第三方付款并遇到问题，请保存订单、付款凭证、商品页面和聊天记录，向收款方及交易平台申请退款或投诉。如怀疑遭遇诈骗，请尽快联系支付平台，并向公安机关报案。}"/>
+         </StackPanel>
+        </Border>
+       </StackPanel>
+      </Expander>
+      <TextBlock Name="UsageNoticeStatus" Style="{StaticResource Note}" Margin="0,8,0,0" Visibility="Collapsed"/>
+     </StackPanel>
+     <StackPanel Name="Home">
+      <Grid Height="179">
+       <local:Sea/>
+       <StackPanel VerticalAlignment="Center" Margin="26,0,0,0" HorizontalAlignment="Left">
+        <TextBlock Text="MOONDROP" FontSize="13" FontWeight="SemiBold" Foreground="#2E6981"/>
+        <TextBlock Text="EDGE 2" FontSize="36" FontWeight="Bold" Margin="0,0,0,12"/>
+        <TextBlock Name="Connection" Foreground="#27647C" FontSize="14"/>
+       </StackPanel>
+      </Grid>
+      <Border Style="{StaticResource Card}">
+       <StackPanel>
+        <DockPanel>
+         <TextBlock Text="{DynamicResource 环境声}" Style="{StaticResource Heading}"/>
+         <TextBlock Name="ModeLabel" Style="{StaticResource Note}" HorizontalAlignment="Right"/>
+        </DockPanel>
+        <UniformGrid Rows="1" Name="Modes" Margin="-4,15,-4,0"/>
+       </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+       <StackPanel>
+        <DockPanel>
+         <Button DockPanel.Dock="Right" Content="{DynamicResource 调节均衡器  ›}" Padding="12,6" Click="EqClick" Background="{DynamicResource ControlBrush}" Foreground="{DynamicResource MainText}"/>
+         <TextBlock Text="{DynamicResource 耳机均衡器}" Style="{StaticResource Heading}"/>
+         <TextBlock Name="HomePreset" Margin="14,0,0,0" Style="{StaticResource Note}"/>
+        </DockPanel>
+        <local:ResponsePlot x:Name="Preview" Height="136" Margin="0,12,0,0" Cursor="Hand"/>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+     <StackPanel Name="EqPage" Visibility="Collapsed">
+      <Border Style="{StaticResource Card}" Margin="0">
+       <StackPanel>
+        <DockPanel>
+         <TextBlock Text="{DynamicResource 内置预设}" Style="{StaticResource Heading}"/>
+         <TextBlock Name="PresetInfo" Style="{StaticResource Note}" HorizontalAlignment="Right"/>
+        </DockPanel>
+        <WrapPanel Name="PresetList" Margin="0,10,0,0"/>
+       </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+       <StackPanel>
+        <DockPanel>
+         <TextBlock Text="{DynamicResource 五段参数均衡器}" Style="{StaticResource Heading}"/>
+         <TextBlock Name="DraftInfo" Style="{StaticResource Note}" HorizontalAlignment="Right"/>
+        </DockPanel>
+        <local:ResponsePlot x:Name="Plot" Height="164" Margin="0,14,0,15" Cursor="Hand"/>
+        <UniformGrid Name="Bands" Rows="1" Margin="-4,0,-4,16"/>
+        <UniformGrid Rows="1" Margin="0,0,-16,0">
+         <StackPanel><TextBlock Text="{DynamicResource 频率  ·  Hz}" Style="{StaticResource Note}"/><TextBox Name="Frequency" TextChanged="Edit"/></StackPanel>
+         <StackPanel><TextBlock Text="{DynamicResource 增益  ·  dB}" Style="{StaticResource Note}"/><TextBox Name="Gain" TextChanged="Edit"/></StackPanel>
+         <StackPanel><TextBlock Text="{DynamicResource Q 值}" Style="{StaticResource Note}"/><TextBox Name="Quality" TextChanged="Edit"/></StackPanel>
+         <StackPanel><TextBlock Text="{DynamicResource 前级  ·  dB}" Style="{StaticResource Note}"/><TextBox Name="Preamp" TextChanged="Edit"/></StackPanel>
+        </UniformGrid>
+        <TextBlock Name="Hint" Margin="0,10,0,0" Style="{StaticResource Note}"/>
+        <DockPanel Margin="0,18,0,0">
+         <Button Name="Write" Content="{DynamicResource 写入耳机}" Style="{StaticResource Primary}" DockPanel.Dock="Right" Click="ApplyClick"/>
+         <Button Content="{DynamicResource 撤销修改}" Click="Undo" HorizontalAlignment="Left"/>
+        </DockPanel>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+     <StackPanel Name="LinkPage" Visibility="Collapsed">
+      <Border Style="{StaticResource Card}" Margin="0">
+       <StackPanel>
+        <TextBlock Text="{DynamicResource 蓝牙控制}" Style="{StaticResource Heading}"/>
+        <TextBlock Name="BluetoothState" Style="{StaticResource Note}" Margin="0,11,0,0"/>
+        <TextBlock Text="{DynamicResource 在 Windows 中连接 MOONDROP EDGE 2，退出手机端水月雨应用，再点击「重新读取」。}" Style="{StaticResource Note}" Margin="0,6,0,16"/>
+        <Button Content="{DynamicResource 打开蓝牙设置}" HorizontalAlignment="Left" Click="OpenBluetooth"/>
+       </StackPanel>
+      </Border>
+      <Border Style="{StaticResource Card}">
+       <StackPanel>
+        <TextBlock Text="USB-C" Style="{StaticResource Heading}"/>
+        <TextBlock Name="UsbState" Style="{StaticResource Note}" Margin="0,11,0,0"/>
+        <TextBlock Text="{DynamicResource 固件 1.2.5 接入 USB 后会断开蓝牙。切换环境声或写入均衡器时，请拔下 USB 线并连接 Windows 蓝牙。}" Style="{StaticResource Note}" Margin="0,6,0,16"/>
+        <Button Content="{DynamicResource 打开水月雨调音工具  ↗}" Click="OpenHub" HorizontalAlignment="Left"/>
+       </StackPanel>
+      </Border>
+     </StackPanel>
+    </StackPanel>
+   </ScrollViewer>
+  </DockPanel>
+ </Grid>
+</Window>
